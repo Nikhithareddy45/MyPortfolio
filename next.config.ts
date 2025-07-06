@@ -1,8 +1,12 @@
-/** @type {import('next').NextConfig} */
+/**
+ * @type {import('next').NextConfig}
+ */
 const nextConfig = {
-  output: 'export', // Enables static export
-  basePath: '/MyPortfolio', // Matches your repository name for GitHub Pages
-  assetPrefix: '/MyPortfolio/', // Ensures assets are correctly pathed
+  output: "export",
+  distDir: 'dist',
+  images:{
+    unoptimized:true,
+  },
 };
 
-export default nextConfig;
+module.exports = nextConfig;
