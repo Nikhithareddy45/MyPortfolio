@@ -12,7 +12,7 @@ const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
-  const navItems = ["Home", "About", "Education", "Projects", "Certifications"];
+  const navItems = ["Home", "About", "Projects","Skills", "Certifications"];
 
   const toggleMenu = () => setIsOpen(!isOpen);
 

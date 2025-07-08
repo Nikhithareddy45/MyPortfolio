@@ -25,7 +25,7 @@ const SingleCard: React.FC<SingleCardProps> = ({
   // buttonLabel="Live Website",
   btnHref = "#",
 }) => (
-  <div className="overflow-hidden rounded-lg shadow-lg hover:shadow-xl transition duration-300 dark:bg-dark-2 cursor-pointer px-4 hover:scale-95 bg-[rgba(218,223,234,0.09)] backdrop-blur-[25px] saturate-102  border-b-2 border-white/100">
+  <div className="overflow-hidden rounded-lg shadow-lg hover:shadow-xl transition duration-300 dark:bg-dark-2 cursor-pointer px-4 hover:scale-95 bg-white backdrop-blur-[25px] saturate-102  border-b-2 border-white/100">
     <div className="relative w-full h-60 mt-4 ">
       <Image
         src={image}

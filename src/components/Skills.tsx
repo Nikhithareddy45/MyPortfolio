@@ -1,21 +1,24 @@
 import React from 'react'
-// import {Header} from './sections/Header'\
+// import {Header} from './sections/Header'
+import { SkillsSection } from './sections/SkillsSection';
 import { Gallery4 } from './ui/gallery4'
 const demoData = {
   title: "Skills",
   description:
     "My Tech Stack",
 };
-const Projects = () => {
+const Skills = () => {
   return (
     <>
-    <section  id="skills" className='w-[90%] h-auto px-10 bg-white-600 shadow-xxl text-cyan-800 rounded-lg mx-auto py-t-8'>
+   <section className="lg:h-[99.5vh] w-[95%] mx-auto h-auto flex items-center rounded-2xl" id="skills">
+      <div id="projects" className='w-[99%] lg:w-[90%] mx-auto  h-auto bg-white-600 shadow-xxl text-cyan-800 rounded-lg '>
       <Gallery4 data={demoData} />
+      <SkillsSection/>
+    </div>
     </section>
     
     </>
   )
 }
 
-export default Projects
-{/* <h1>Hello worl</h1> */}
+export default Skills
