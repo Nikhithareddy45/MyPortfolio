@@ -6,7 +6,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
-import logo from "./../assets/Images/logo.jpg";
+import logo from "./../assets/Images/N-logo.png";
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -64,7 +64,6 @@ const Navbar = () => {
             </motion.div>
           ))}
         </nav>
-
         <motion.div
           className="hidden md:block"
           initial={{ opacity: 0, x: 20 }}
@@ -74,7 +73,7 @@ const Navbar = () => {
         >
           <Link
             href="/get-started"
-            className="inline-flex items-center justify-center px-5 py-2 text-sm text-white bg-black rounded-full hover:bg-gray-800 transition-colors"
+            className="inline-flex items-center justify-center px-5 py-2 text-sm text-white bg-cyan-700 rounded-full hover:bg-cyan-800 transition-colors"
           >
             Journey
           </Link>
