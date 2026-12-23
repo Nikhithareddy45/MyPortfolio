@@ -28,8 +28,8 @@ const Navbar = () => {
   return (
     <div className="flex justify-center items-center py-6 px-4 mt-6 ">
       <div 
-        className={`flex items-center justify-between px-6 py-3  w-[80vw] lg:w-[80vw] md:w-[90vw] mx-auto  z-10 transition-all duration-300 fixed top-0${
-          scrolled ? "bg-white/40 backdrop-blur-md  rounded-full shadow-lg" : "bg-white"
+        className={`flex items-center justify-between px-6 py-3 h-[80px]  w-[80vw] lg:w-[80vw] md:w-[90vw] mx-auto  z-10 transition-all font-bold duration-300 fixed top-0${
+          scrolled ? "bg-white/20 font-bold backdrop-blur-md rounded-full shadow-lg" : "bg-white"
         }`}
       >
         <div className="flex items-center">
@@ -57,7 +57,7 @@ const Navbar = () => {
             >
               <Link
                 href={`#${item.toLowerCase()}`}
-                className="text-sm text-gray-900 hover:text-gray-600 transition-colors font-medium"
+                className="text-md text-gray-900 font-black hover:text-gray-600 transition-colors "
               >
                 {item}
               </Link>
@@ -122,7 +122,7 @@ const Navbar = () => {
                 >
                   <Link
                     href={`/${item.toLowerCase()}`}
-                    className="text-base text-gray-900 font-medium"
+                    className="text-gray-900 font-bold"
                     onClick={toggleMenu}
                   >
                     {item}
@@ -137,13 +137,13 @@ const Navbar = () => {
                 exit={{ opacity: 0, y: 20 }}
                 className="pt-6"
               >
-                <Link
+                {/* <Link
                   href="/get-started"
                   className="inline-flex items-center justify-center  px-5 py-3 text-base text-white bg-black rounded-full hover:bg-gray-800 transition-colors"
                   onClick={toggleMenu}
                 >
                   Journey
-                </Link>
+                </Link> */}
               </motion.div>
             </div>
           </motion.div>

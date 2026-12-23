@@ -4,11 +4,12 @@ import { Github, Linkedin, MoveRight } from "lucide-react";
 // import { FaGithub , FaLinkedin} from "react-icons/fa";
 import Link from "next/link";
 import { Button } from './../components/ui/button';
+import PopUpText from "./ui/PopUpText";
 
 function Hero() {
     const [titleNumber, setTitleNumber] = useState(0);
     const titles = useMemo(
-        () => ["React", "React Native", "Java", "JavaScript", "Next.js"],
+        () => ["Frontend Developer", "Backend Developer","MERN Developer", "Mobile Developer"],
         []
     );
 
@@ -35,7 +36,7 @@ function Hero() {
                         exit={{ opacity: 0, y: 20 }}
                         className="pt-6">
                         <Link href="https://drive.google.com/file/d/1ZCRx65d-OLivi4mF8y_haLlFQt7GqPWo/view?usp=sharing">
-                            <Button variant="secondary" size="sm" className="gap-2">
+                            <Button variant="secondary" size="sm" className="gap-2 font-bold">
                                 Resume <MoveRight className="w-4 h-4" />
                             </Button>
                         </Link>
@@ -48,7 +49,7 @@ function Hero() {
                             transition={{ delay: 1 }}
                             exit={{ opacity: 0, y: 20 }}
                             className="text-5xl md:text-7xl max-w-2xl text-center font-regular">
-                            <span className="text-spektr-cyan-50 tracking-tighter">Hi, I&apos;m <strong className="text-cyan-700">Nikhitha</strong>  </span>
+                            <span className="text-spektr-cyan-50 tracking-tighter">Hi, I&apos;m <strong className="text-cyan-700 tracking-tight cursor-pointer"> <PopUpText text="Nikhitha Reddy" /></strong>  </span>
 
                         </motion.h1>
 
@@ -58,7 +59,7 @@ function Hero() {
                             transition={{ delay: 1.5 }}
                             exit={{ opacity: 0, y: 20 }}
                             className="text-lg md:text-xl leading-relaxed tracking-tight text-muted-foreground max-w-2xl text-center p-4">
-                            A highly motivated student with strong skills in
+                            Aspiring Full Stack Developer with strong foundation in
                         </motion.p>
                         <motion.span
                             initial={{ opacity: 0, y: 20 }}

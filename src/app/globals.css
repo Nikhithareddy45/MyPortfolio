@@ -244,5 +244,6 @@ html{
 }
 body{
   background-color: aliceblue;
-  background-color:#e5e9eb;
+  font-family: var(--font-satoshi), sans-serif;
+  /* background-color:#e5e9eb; */
 }

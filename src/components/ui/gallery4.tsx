@@ -17,10 +17,10 @@ const Gallery4 = ({ data }: GalleryProps) => {
       <div className="container mx-auto">
         <div className="mb-8 flex items-center justify-center md:mb-1 lg:mb-2">
           <div className="flex flex-col gap-6">
-            <h2 className="text-3xl font-medium md:text-4xl lg:text-5xl text-center">
+            <h2 className="text-3xl md:text-4xl lg:text-5xl text-center font-black">
               {data.title}
             </h2>
-            <p className="max-w-[100%] text-center">{data.description}</p>
+            <p className="max-w-[100%] font-bold text-center">{data.description}</p>
           </div>
         </div>
       </div>
