@@ -255,27 +255,19 @@ function parseProjects(section: string): Project[] {
 
   if (current) projects.push(current);
 
-  const getSlug = (name: string): string => {
-    const normalized = name.toLowerCase();
+  function generateSlug(name: string): string {
+  // Remove descriptive subtitle after a dash, if present
+  const projectName = name.split(/[–—]/)[0];
 
-    if (normalized.includes("varenyam")) {
-      return "varenyam-creations";
-    }
-
-    if (normalized.includes("property restoration")) {
-      return "property-restoration-mgmt";
-    }
-
-    if (normalized.includes("interview evaluation")) {
-      return "ai-interview-evaluation";
-    }
-
-    return "";
-  };
+  return projectName
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
 
   return projects.map((project) => ({
     ...project,
-    slug: getSlug(project.name),
+    slug: generateSlug(project.name),
   }));
 }
 

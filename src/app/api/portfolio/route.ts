@@ -1,4 +1,3 @@
-
 import { NextResponse } from "next/server";
 import {
   getResumeFile,
@@ -17,30 +16,24 @@ export async function GET() {
 
     const extracted = await extractPdfText(pdfBuffer);
     const portfolio = parseResume(extracted.text);
-    
+
     const screenshotFiles = await getScreenshotFiles();
 
-    const screenshotMap: Record<string, string> = {
-          "varenyam-creations": "varenyam-creations.webp",
-          "property-restoration-mgmt": "property-restoration-mgmt.webp",
-          "ai-interview-evaluation": "ai-interview-evaluation.webp",
-        };
+    const availableScreenshots = new Set(
+      screenshotFiles.map((file) => file.name),
+    );
 
-        const availableScreenshots = new Set(
-          screenshotFiles.map((file) => file.name)
-        );
+    portfolio.projects = portfolio.projects.map((project) => {
+      const filename = `${project.slug}.webp`;
 
-        portfolio.projects = portfolio.projects.map((project) => {
-          const filename = screenshotMap[project.slug];
-
-          return {
-            ...project,
-            image:
-              filename && availableScreenshots.has(filename)
-                ? `/api/screenshots/${filename}`
-                : undefined,
-          };
-        });    
+      return {
+        ...project,
+        image:
+          filename && availableScreenshots.has(filename)
+            ? `/api/screenshots/${filename}`
+            : undefined,
+      };
+    });
 
     return NextResponse.json({
       success: true,
@@ -58,7 +51,7 @@ export async function GET() {
             ? error.message
             : "Unable to generate portfolio data",
       },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

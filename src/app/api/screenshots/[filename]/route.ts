@@ -1,3 +1,4 @@
+
 import { NextResponse } from "next/server";
 import {
   getScreenshotFiles,
@@ -6,12 +7,6 @@ import {
 
 export const runtime = "nodejs";
 
-const allowedFiles = new Set([
-  "varenyam-creations.webp",
-  "property-restoration-mgmt.webp",
-  "ai-interview-evaluation.webp",
-]);
-
 export async function GET(
   _request: Request,
   { params }: { params: Promise<{ filename: string }> }
@@ -19,19 +14,26 @@ export async function GET(
   try {
     const { filename } = await params;
 
-    if (!allowedFiles.has(filename)) {
+    // Accept only safe WebP filenames
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*\.webp$/.test(filename)) {
       return NextResponse.json(
-        { error: "Screenshot not found" },
-        { status: 404 }
+        { error: "Invalid image filename" },
+        { status: 400 }
       );
     }
 
+    // Find the requested image in the Drive screenshots folder
     const files = await getScreenshotFiles();
-    const file = files.find((item) => item.name === filename);
+
+    const file = files.find(
+      (item) =>
+        item.name === filename &&
+        item.mimeType === "image/webp"
+    );
 
     if (!file) {
       return NextResponse.json(
-        { error: "Screenshot not found in Google Drive" },
+        { error: "Screenshot not found" },
         { status: 404 }
       );
     }
@@ -41,7 +43,8 @@ export async function GET(
     return new NextResponse(new Uint8Array(imageBuffer), {
       headers: {
         "Content-Type": "image/webp",
-        "Cache-Control": "public, max-age=3600, stale-while-revalidate=86400",
+        "Cache-Control":
+          "public, max-age=3600, stale-while-revalidate=86400",
       },
     });
   } catch (error) {
