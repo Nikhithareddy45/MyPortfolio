@@ -1,4 +1,3 @@
-
 import type {
   PortfolioData,
   Experience,
@@ -17,21 +16,16 @@ function normalizeText(text: string): string {
 function getSection(
   text: string,
   startHeading: string,
-  endHeading?: string
+  endHeading?: string,
 ): string {
   const start = text.indexOf(startHeading);
 
   if (start === -1) return "";
 
   const contentStart = start + startHeading.length;
-  const end = endHeading
-    ? text.indexOf(endHeading, contentStart)
-    : -1;
+  const end = endHeading ? text.indexOf(endHeading, contentStart) : -1;
 
-  return text.slice(
-    contentStart,
-    end === -1 ? undefined : end
-  ).trim();
+  return text.slice(contentStart, end === -1 ? undefined : end).trim();
 }
 
 function getLinks(text: string): Record<string, string> {
@@ -52,12 +46,8 @@ function getContact(text: string) {
   const links = getLinks(firstLines);
 
   const email =
-    firstLines.match(
-      /mailto:([A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,})/i
-    )?.[1] ??
-    firstLines.match(
-      /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i
-    )?.[0] ??
+    firstLines.match(/mailto:([A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,})/i)?.[1] ??
+    firstLines.match(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i)?.[0] ??
     "";
 
   return {
@@ -76,7 +66,10 @@ function parseSkills(section: string): PortfolioData["skills"] {
       .find((item) => item.trim().startsWith(`${label}:`));
 
     return line
-      ? line.split(":").slice(1).join(":")
+      ? line
+          .split(":")
+          .slice(1)
+          .join(":")
           .split(",")
           .map((item) => item.trim())
           .filter(Boolean)
@@ -126,9 +119,7 @@ function parseExperience(section: string): Experience[] {
   for (const line of lines) {
     if (!line.startsWith("•")) {
       if (!line.startsWith("–")) {
-        const companyMatch = line.match(
-          /^(Verisk Analytics|MakeRoot)\b/
-        );
+        const companyMatch = line.match(/^(Verisk Analytics|MakeRoot)\b/);
 
         if (companyMatch) {
           company = companyMatch[1];
@@ -141,13 +132,11 @@ function parseExperience(section: string): Experience[] {
     const content = line.replace(/^•\s*/, "");
 
     const durationMatch = content.match(
-      /((?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+\d{4}\s*[–-]\s*(?:Present|(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+\d{4}))$/i
+      /((?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+\d{4}\s*[–-]\s*(?:Present|(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+\d{4}))$/i,
     );
 
     const duration = durationMatch?.[1] ?? "";
-    let role = duration
-      ? content.slice(0, -duration.length).trim()
-      : content;
+    let role = duration ? content.slice(0, -duration.length).trim() : content;
 
     let experienceCompany = company;
 
@@ -178,15 +167,12 @@ function parseExperience(section: string): Experience[] {
       currentIndex >= 0 &&
       experiences[currentIndex]
     ) {
-      experiences[currentIndex].description.push(
-        line.replace(/^–\s*/, "")
-      );
+      experiences[currentIndex].description.push(line.replace(/^–\s*/, ""));
     }
   }
 
   return experiences;
 }
-
 
 function parseProjects(section: string): Project[] {
   const lines = section
@@ -199,9 +185,7 @@ function parseProjects(section: string): Project[] {
   let readingTechnologies = false;
 
   for (const line of lines) {
-    const heading = line.match(
-      /^(.*?)\s+\[GitHub\]\((https?:\/\/[^)]+)\)$/
-    );
+    const heading = line.match(/^(.*?)\s+\[GitHub\]\((https?:\/\/[^)]+)\)$/);
 
     if (heading) {
       if (current) projects.push(current);
@@ -228,7 +212,7 @@ function parseProjects(section: string): Project[] {
           .replace("Technologies:", "")
           .split(",")
           .map((item) => item.trim())
-          .filter(Boolean)
+          .filter(Boolean),
       );
 
       continue;
@@ -256,14 +240,14 @@ function parseProjects(section: string): Project[] {
   if (current) projects.push(current);
 
   function generateSlug(name: string): string {
-  // Remove descriptive subtitle after a dash, if present
-  const projectName = name.split(/[–—]/)[0];
+    // Remove descriptive subtitle after a dash, if present
+    const projectName = name.split(/[–—]/)[0];
 
-  return projectName
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
-}
+    return projectName
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "");
+  }
 
   return projects.map((project) => ({
     ...project,
@@ -271,57 +255,42 @@ function parseProjects(section: string): Project[] {
   }));
 }
 
-
 function parseEducation(section: string): Education[] {
   const text = section.replace(/\s+/g, " ").trim();
 
   const durationMatch = text.match(/\b(20\d{2}\s*[–-]\s*20\d{2})\b/);
   const scoreMatch = text.match(/CGPA:\s*([\d.]+\/10)/i);
 
-  const institution = text
-    .split(/\s+20\d{2}\s*[–-]\s*20\d{2}/)[0]
-    .trim();
+  const institution = text.split(/\s+20\d{2}\s*[–-]\s*20\d{2}/)[0].trim();
 
-  const degreeMatch = text.match(
-    /(B\.Tech\s+in\s+Information Technology)/i
-  );
+  const degreeMatch = text.match(/(B\.Tech\s+in\s+Information Technology)/i);
 
   return institution && degreeMatch
-    ? [{
-        institution,
-        degree: degreeMatch[1],
-        duration: durationMatch?.[1] ?? "",
-        score: scoreMatch ? `CGPA: ${scoreMatch[1]}` : "",
-      }]
+    ? [
+        {
+          institution,
+          degree: degreeMatch[1],
+          duration: durationMatch?.[1] ?? "",
+          score: scoreMatch ? `CGPA: ${scoreMatch[1]}` : "",
+        },
+      ]
     : [];
 }
 
 export function parseResume(rawText: string): PortfolioData {
   const text = normalizeText(rawText);
 
-  const summary = getSection(
-    text,
-    "Professional Summary",
-    "Technical Skills"
-  );
+  const summary = getSection(text, "Professional Summary", "Technical Skills");
 
   const skills = getSection(
     text,
     "Technical Skills",
-    "Professional Experience"
-  );
-
-  const experience = getSection(
-    text,
     "Professional Experience",
-    "Projects"
   );
 
-  const projects = getSection(
-    text,
-    "Projects",
-    "Education"
-  );
+  const experience = getSection(text, "Professional Experience", "Projects");
+
+  const projects = getSection(text, "Projects", "Education");
 
   const education = getSection(text, "Education");
 
