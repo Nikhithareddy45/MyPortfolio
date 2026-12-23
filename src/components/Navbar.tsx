@@ -1,6 +1,6 @@
+
 "use client";
 
-import * as React from "react";
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X } from "lucide-react";
@@ -8,148 +8,146 @@ import Link from "next/link";
 import Image from "next/image";
 import logo from "./../assets/Images/N-logo.png";
 
+const navItems = [
+  { label: "Home", id: "home" },
+  { label: "About", id: "about" },
+  { label: "Projects", id: "projects" },
+  { label: "Experience", id: "experience" },
+  { label: "Contact", id: "contact" },
+];
+
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
-  const navItems = ["Home", "About", "Projects","Skills", "Certifications"];
-
-  const toggleMenu = () => setIsOpen(!isOpen);
-
   useEffect(() => {
     const handleScroll = () => {
-      setScrolled(window.scrollY > 100);
+      setScrolled(window.scrollY > 50);
     };
 
-    window.addEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", handleScroll, { passive: true });
+
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  const closeMenu = () => setIsOpen(false);
+
   return (
-    <div className="flex justify-center items-center py-6 px-4 mt-6 ">
-      <div 
-        className={`flex items-center justify-between px-6 py-3 h-[80px]  w-[80vw] lg:w-[80vw] md:w-[90vw] mx-auto  z-10 transition-all font-bold duration-300 fixed top-0${
-          scrolled ? "bg-white/20 font-bold backdrop-blur-md rounded-full shadow-lg" : "bg-white"
-        }`}
-      >
-        <div className="flex items-center">
-          <motion.div
-            className="w-8 h-8 mr-6 flex gap-2 items-center"
-            initial={{ scale: 0.8 }}
-            animate={{ scale: 1 }}
-            whileHover={{ scale: 1.025 }} 
-            transition={{ duration: 0.3 }}
-          >
-            <Image src={logo} alt="Logo" width={32} height={32} className="rounded-full" />
-            <p className="hidden lg:block">Portfolio</p>
-          </motion.div>
-        </div>
-
-        {/* Desktop Navigation */}
-        <nav className="hidden md:flex items-center space-x-8">
-          {navItems.map((item) => (
-            <motion.div
-              key={item}
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.3 }}
-              whileHover={{ scale: 1.05 }}
-            >
-              <Link
-                href={`#${item.toLowerCase()}`}
-                className="text-md text-gray-900 font-black hover:text-gray-600 transition-colors "
-              >
-                {item}
-              </Link>
-            </motion.div>
-          ))}
-        </nav>
-        <motion.div
-          className="hidden md:block"
-          initial={{ opacity: 0, x: 20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.3, delay: 0.2 }}
-          whileHover={{ scale: 1.05 }}
+    <>
+      <header className="fixed top-4 left-0 z-50 w-full px-4">
+        <div
+          className={`mx-auto flex h-[72px] w-full max-w-6xl items-center justify-between px-6 transition-all duration-300 ${
+            scrolled
+              ? "rounded-full border border-white/40 bg-white/60 shadow-lg backdrop-blur-xl"
+              : "rounded-full border border-white/20 bg-white/80 backdrop-blur-md"
+          }`}
         >
+          {/* Logo */}
           <Link
-            href="/get-started"
-            className="inline-flex items-center justify-center px-5 py-2 text-sm text-white bg-cyan-700 rounded-full hover:bg-cyan-800 transition-colors"
+            href="#home"
+            onClick={closeMenu}
+            className="flex items-center gap-3"
           >
-            Journey
+            <motion.div
+              whileHover={{ scale: 1.05 }}
+              transition={{ duration: 0.3 }}
+              className="flex items-center gap-2"
+            >
+              <Image
+                src={logo}
+                alt="Nikhitha Logo"
+                width={36}
+                height={36}
+                className="rounded-full"
+              />
+              <span className="hidden font-bold text-gray-900 sm:block">
+                Portfolio
+              </span>
+            </motion.div>
           </Link>
-        </motion.div>
 
-        <motion.button
-          className="md:hidden flex items-center"
-          onClick={toggleMenu}
-          whileTap={{ scale: 0.9 }}
-          aria-label="Toggle menu"
-        >
-          <Menu className="h-6 w-6 text-gray-900" />
-        </motion.button>
-      </div>
+          {/* Desktop Navigation */}
+          <nav className="hidden items-center space-x-8 md:flex">
+            {navItems.map((item, index) => (
+              <motion.div
+                key={item.id}
+                initial={{ opacity: 0, y: -10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.3, delay: index * 0.05 }}
+                whileHover={{ scale: 1.05 }}
+              >
+                <Link
+                  href={`#${item.id}`}
+                  className="text-sm font-bold text-gray-900 transition-colors hover:text-cyan-700"
+                >
+                  {item.label}
+                </Link>
+              </motion.div>
+            ))}
+          </nav>
 
-      {/* Mobile Menu */}
+          {/* Contact CTA */}
+          <Link
+            href="#contact"
+            className="hidden rounded-full bg-cyan-700 px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-cyan-800 md:inline-flex"
+          >
+            Let's Talk
+          </Link>
+
+          {/* Mobile Menu Button */}
+          <button
+            onClick={() => setIsOpen(!isOpen)}
+            className="flex items-center text-gray-900 md:hidden"
+            aria-label={isOpen ? "Close menu" : "Open menu"}
+            aria-expanded={isOpen}
+            aria-controls="mobile-navigation"
+          >
+            {isOpen ? <X size={25} /> : <Menu size={25} />}
+          </button>
+        </div>
+      </header>
+
+      {/* Mobile Navigation */}
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            className="fixed inset-0 bg-white z-50 pt-24 px-6 md:hidden"
+            id="mobile-navigation"
+            className="fixed inset-0 z-[60] bg-white/95 px-8 pt-28 backdrop-blur-2xl md:hidden dark:bg-slate-950/95"
             initial={{ opacity: 0, x: "100%" }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: "100%" }}
             transition={{ type: "spring", damping: 25, stiffness: 300 }}
           >
-            <motion.button
-              className="absolute top-6 right-6 p-2"
-              onClick={toggleMenu}
-              whileTap={{ scale: 0.9 }}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.2 }}
-              aria-label="Close menu"
-            >
-              <X className="h-6 w-6 text-gray-900" />
-            </motion.button>
-
-            <div className="flex flex-col space-y-6">
-              {navItems.map((item, i) => (
+            <div className="flex flex-col gap-8">
+              {navItems.map((item, index) => (
                 <motion.div
-                  key={item}
+                  key={item.id}
                   initial={{ opacity: 0, x: 20 }}
                   animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: i * 0.1 + 0.1 }}
-                  exit={{ opacity: 0, x: 20 }}
+                  transition={{ delay: index * 0.08 }}
                 >
                   <Link
-                    href={`/${item.toLowerCase()}`}
-                    className="text-gray-900 font-bold"
-                    onClick={toggleMenu}
+                    href={`#${item.id}`}
+                    onClick={closeMenu}
+                    className="text-2xl font-bold text-gray-900 transition-colors hover:text-cyan-700 dark:text-white"
                   >
-                    {item}
+                    {item.label}
                   </Link>
                 </motion.div>
               ))}
 
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.5 }}
-                exit={{ opacity: 0, y: 20 }}
-                className="pt-6"
+              <Link
+                href="#contact"
+                onClick={closeMenu}
+                className="mt-4 w-fit rounded-full bg-cyan-700 px-6 py-3 font-semibold text-white"
               >
-                {/* <Link
-                  href="/get-started"
-                  className="inline-flex items-center justify-center  px-5 py-3 text-base text-white bg-black rounded-full hover:bg-gray-800 transition-colors"
-                  onClick={toggleMenu}
-                >
-                  Journey
-                </Link> */}
-              </motion.div>
+                Let&apos;s Talk
+              </Link>
             </div>
           </motion.div>
         )}
       </AnimatePresence>
-    </div>
+    </>
   );
 };
 

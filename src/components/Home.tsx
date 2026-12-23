@@ -25,7 +25,9 @@ function Hero() {
     }, [titleNumber, titles]);
 
     return (
-        <div id="home" className="w-[99%] mx-auto lg:h-[90vh] h-[90vh] rounded-4xl flex items-center justify-center">
+        <div
+          id="home"
+          className="relative flex min-h-screen w-full items-center justify-center">
             {/* bg-white/30 backdrop-blur-md shadow-2xl border-white/20 */}
             <div className="container mx-auto">
                 <div className="flex gap-8 items-center justify-center flex-col">
@@ -35,7 +37,7 @@ function Hero() {
                         transition={{ delay: 0.5 }}
                         exit={{ opacity: 0, y: 20 }}
                         className="pt-6">
-                        <Link href="https://drive.google.com/file/d/1ZCRx65d-OLivi4mF8y_haLlFQt7GqPWo/view?usp=sharing">
+                        <Link href="/api/resume/download" target="_blank" rel="noopener noreferrer">
                             <Button variant="secondary" size="sm" className="gap-2 font-bold">
                                 Resume <MoveRight className="w-4 h-4" />
                             </Button>

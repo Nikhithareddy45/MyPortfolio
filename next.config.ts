@@ -1,12 +1,11 @@
-/**
- * @type {import('next').NextConfig}
- */
-const nextConfig = {
-  output: "export",
-  distDir: 'dist',
-  images:{
-    unoptimized:true,
+
+import type { NextConfig } from "next";
+
+const nextConfig: NextConfig = {
+  images: {
+    unoptimized: true,
   },
+  serverExternalPackages: ["pdf-parse"],
 };
 
-module.exports = nextConfig;
+export default nextConfig;
