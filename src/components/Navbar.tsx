@@ -91,7 +91,7 @@ const Navbar = () => {
             href="#contact"
             className="hidden rounded-full bg-cyan-700 px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-cyan-800 md:inline-flex"
           >
-            Let's Talk
+            Let&apos;s Talk
           </Link>
 
           {/* Mobile Menu Button */}
