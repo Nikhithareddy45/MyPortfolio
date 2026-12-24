@@ -1,27 +1,12 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-
-interface SkillsData {
-  programming: string[];
-  frontend: string[];
-  testing: string[];
-  databases: string[];
-  backend: string[];
-  coreConcepts: string[];
-}
-
-interface PortfolioResponse {
-  success: boolean;
-  data?: {
-    skills: SkillsData;
-  };
-}
+import { usePortfolio } from "@/context/PortfolioProvider";
+import type { PortfolioData } from "@/types/portfolio";
 
 const categories: {
-  key: keyof SkillsData;
+  key: keyof PortfolioData["skills"];
   title: string;
   description: string;
 }[] = [
@@ -58,36 +43,9 @@ const categories: {
 ];
 
 export function SkillsSection() {
-  const [skills, setSkills] = useState<SkillsData | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const { portfolio, loading, error } = usePortfolio();
 
-  useEffect(() => {
-    async function fetchSkills() {
-      try {
-        const response = await fetch("/api/portfolio");
-
-        if (!response.ok) {
-          throw new Error("Unable to load skills");
-        }
-
-        const result: PortfolioResponse = await response.json();
-
-        if (!result.success || !result.data) {
-          throw new Error("Invalid portfolio response");
-        }
-
-        setSkills(result.data.skills);
-      } catch (err) {
-        console.error("Skills loading failed:", err);
-        setError("Unable to load skills right now.");
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    fetchSkills();
-  }, []);
+  const skills = portfolio?.skills;
 
   if (loading) {
     return (

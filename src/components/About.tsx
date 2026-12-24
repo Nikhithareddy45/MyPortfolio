@@ -1,42 +1,10 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
-
-interface PortfolioResponse {
-  success: boolean;
-  data?: {
-    summary: string;
-  };
-}
+import { usePortfolio } from "@/context/PortfolioProvider";
 
 export default function About() {
-  const [summary, setSummary] = useState("");
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    async function fetchAbout() {
-      try {
-        const response = await fetch("/api/portfolio");
-
-        if (!response.ok) {
-          throw new Error("Unable to fetch portfolio data");
-        }
-
-        const result: PortfolioResponse = await response.json();
-
-        if (result.success && result.data) {
-          setSummary(result.data.summary);
-        }
-      } catch (error) {
-        console.error("About section loading failed:", error);
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    fetchAbout();
-  }, []);
+  const { portfolio, loading, error } = usePortfolio();
 
   return (
     <section
@@ -44,7 +12,6 @@ export default function About() {
       className="w-full px-5 py-20 sm:px-8 lg:px-16"
     >
       <div className="mx-auto max-w-5xl">
-
         <p className="mb-3 text-sm font-semibold uppercase tracking-[0.25em] text-cyan-600">
           About Me
         </p>
@@ -60,11 +27,12 @@ export default function About() {
             </p>
           ) : (
             <p className="text-base leading-8 text-gray-600 dark:text-gray-300 md:text-lg">
-              {summary || "Introduction currently unavailable."}
+              {portfolio?.summary ||
+                error ||
+                "Introduction currently unavailable."}
             </p>
           )}
         </div>
-
       </div>
     </section>
   );

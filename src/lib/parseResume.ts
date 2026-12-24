@@ -174,6 +174,7 @@ function parseExperience(section: string): Experience[] {
   return experiences;
 }
 
+
 function parseProjects(section: string): Project[] {
   const lines = section
     .split("\n")
@@ -184,15 +185,30 @@ function parseProjects(section: string): Project[] {
   let current: Project | null = null;
   let readingTechnologies = false;
 
-  for (const line of lines) {
-    const heading = line.match(/^(.*?)\s+\[GitHub\]\((https?:\/\/[^)]+)\)$/);
+  function saveCurrentProject() {
+    if (current) {
+      projects.push(current);
+      current = null;
+    }
+  }
 
+  for (const line of lines) {
+    // Supports both Markdown GitHub links and plain PDF-extracted text.
+    const markdownHeading = line.match(
+      /^(.*?)\s+\[GitHub\]\((https?:\/\/[^)]+)\)$/i
+    );
+
+    const plainHeading = line.match(/^(.*?)\s+GitHub$/i);
+
+    const heading = markdownHeading ?? plainHeading;
+
+    // Identify a new project.
     if (heading) {
-      if (current) projects.push(current);
+      saveCurrentProject();
 
       current = {
         name: heading[1].trim(),
-        github: heading[2],
+        github: markdownHeading?.[2],
         description: [],
         technologies: [],
         slug: "",
@@ -204,43 +220,58 @@ function parseProjects(section: string): Project[] {
 
     if (!current) continue;
 
-    if (line.startsWith("Technologies:")) {
+    // Extract technologies.
+    if (/^Technologies:/i.test(line)) {
       readingTechnologies = true;
 
-      current.technologies.push(
-        ...line
-          .replace("Technologies:", "")
-          .split(",")
-          .map((item) => item.trim())
-          .filter(Boolean),
+      const technologyText = line
+        .replace(/^Technologies:\s*/i, "")
+        .trim();
+
+      if (technologyText) {
+        current.technologies.push(
+          ...technologyText
+            .split(",")
+            .map((item) => item.trim())
+            .filter(Boolean)
+        );
+      }
+
+      continue;
+    }
+
+    // Extract bullet-point descriptions.
+    if (/^[•●▪]\s*/.test(line)) {
+      readingTechnologies = false;
+
+      current.description.push(
+        line.replace(/^[•●▪]\s*/, "").trim()
       );
 
       continue;
     }
 
-    if (line.startsWith("•")) {
-      readingTechnologies = false;
-      current.description.push(line.replace(/^•\s*/, ""));
-      continue;
-    }
-
-    // Join wrapped PDF lines to their previous description.
+    // Join wrapped PDF lines.
     if (readingTechnologies) {
-      const last = current.technologies.length - 1;
-
-      if (last >= 0) {
-        current.technologies[last] += ` ${line}`;
-      }
+      current.technologies.push(
+        ...line
+          .split(",")
+          .map((item) => item.trim())
+          .filter(Boolean)
+      );
     } else if (current.description.length > 0) {
-      const last = current.description.length - 1;
-      current.description[last] += ` ${line}`;
+      const lastIndex = current.description.length - 1;
+
+      current.description[lastIndex] += ` ${line}`;
+    } else {
+      current.description.push(line);
     }
   }
 
-  if (current) projects.push(current);
+  saveCurrentProject();
 
+  // Generate project slugs for screenshot matching.
   function generateSlug(name: string): string {
-    // Remove descriptive subtitle after a dash, if present
     const projectName = name.split(/[–—]/)[0];
 
     return projectName
@@ -254,6 +285,7 @@ function parseProjects(section: string): Project[] {
     slug: generateSlug(project.name),
   }));
 }
+
 
 function parseEducation(section: string): Education[] {
   const text = section.replace(/\s+/g, " ").trim();
@@ -290,8 +322,12 @@ export function parseResume(rawText: string): PortfolioData {
 
   const experience = getSection(text, "Professional Experience", "Projects");
 
-  const projects = getSection(text, "Projects", "Education");
+  const projectsSection = getSection(text, "Projects", "Education");
 
+console.log(
+  "RAW PROJECT SECTION:",
+  JSON.stringify(projectsSection, null, 2)
+);
   const education = getSection(text, "Education");
 
   return {
@@ -300,7 +336,7 @@ export function parseResume(rawText: string): PortfolioData {
     summary: summary.replace(/\s+/g, " ").trim(),
     skills: parseSkills(skills),
     experience: parseExperience(experience),
-    projects: parseProjects(projects),
+    projects: parseProjects(projectsSection),
     education: parseEducation(education),
   };
 }

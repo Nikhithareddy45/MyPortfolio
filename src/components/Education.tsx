@@ -1,54 +1,13 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-
-interface EducationItem {
-  institution: string;
-  degree: string;
-  duration: string;
-  score: string;
-}
-
-interface PortfolioResponse {
-  success: boolean;
-  data?: {
-    education: EducationItem[];
-  };
-}
+import { usePortfolio } from "@/context/PortfolioProvider";
 
 export default function Education() {
-  const [education, setEducation] = useState<EducationItem[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const { portfolio, loading, error } = usePortfolio();
 
-  useEffect(() => {
-    async function fetchEducation() {
-      try {
-        const response = await fetch("/api/portfolio");
-
-        if (!response.ok) {
-          throw new Error("Unable to load education");
-        }
-
-        const result: PortfolioResponse = await response.json();
-
-        if (!result.success || !result.data) {
-          throw new Error("Invalid portfolio response");
-        }
-
-        setEducation(result.data.education);
-      } catch (err) {
-        console.error("Education loading failed:", err);
-        setError("Unable to load education details.");
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    fetchEducation();
-  }, []);
+  const education = portfolio?.education ?? [];
 
   return (
     <section
@@ -56,7 +15,6 @@ export default function Education() {
       className="w-full px-5 py-20 sm:px-8 lg:px-16"
     >
       <div className="mx-auto max-w-5xl">
-
         <p className="mb-3 text-sm font-semibold uppercase tracking-[0.25em] text-cyan-600">
           Academic Background
         </p>
@@ -87,7 +45,6 @@ export default function Education() {
                 className="border border-white/50 bg-white/40 p-6 shadow-[0_8px_40px_rgba(15,23,42,0.06)] backdrop-blur-2xl dark:border-white/10 dark:bg-slate-900/30 sm:p-8"
               >
                 <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-start">
-
                   <div>
                     <h3 className="text-xl font-bold text-gray-900 dark:text-white sm:text-2xl">
                       {item.institution}
@@ -113,13 +70,11 @@ export default function Education() {
                       </p>
                     </div>
                   )}
-
                 </div>
               </motion.article>
             ))}
           </div>
         )}
-
       </div>
     </section>
   );

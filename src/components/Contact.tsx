@@ -1,7 +1,6 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import {
   Mail,
@@ -11,49 +10,16 @@ import {
   ArrowUpRight,
 } from "lucide-react";
 import Link from "next/link";
-
-interface ContactData {
-  phone: string;
-  email: string;
-  linkedin: string;
-  github: string;
-  portfolio: string;
-}
-
-interface PortfolioResponse {
-  success: boolean;
-  data?: {
-    contact: ContactData;
-  };
-}
+import { usePortfolio } from "@/context/PortfolioProvider";
 
 export default function Contact() {
-  const [contact, setContact] = useState<ContactData | null>(null);
-  const [loading, setLoading] = useState(true);
+  const { portfolio, loading, error } = usePortfolio();
 
-  useEffect(() => {
-    async function fetchContact() {
-      try {
-        const response = await fetch("/api/portfolio");
+  const contact = portfolio?.contact;
 
-        if (!response.ok) {
-          throw new Error("Unable to load contact details");
-        }
-
-        const result: PortfolioResponse = await response.json();
-
-        if (result.success && result.data) {
-          setContact(result.data.contact);
-        }
-      } catch (error) {
-        console.error("Contact loading failed:", error);
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    fetchContact();
-  }, []);
+  const fullName = portfolio?.name
+    ?.toLowerCase()
+    .replace(/\b\w/g, (letter: string) => letter.toUpperCase());
 
   const contactItems = contact
     ? [
@@ -90,7 +56,6 @@ export default function Contact() {
       className="w-full px-5 py-20 sm:px-8 lg:px-16"
     >
       <div className="mx-auto max-w-5xl">
-
         <p className="mb-3 text-sm font-semibold uppercase tracking-[0.25em] text-cyan-600">
           Get In Touch
         </p>
@@ -110,7 +75,6 @@ export default function Contact() {
           </p>
         ) : contactItems.length > 0 ? (
           <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2">
-
             {contactItems.map((item, index) => {
               const Icon = item.icon;
 
@@ -160,11 +124,10 @@ export default function Contact() {
                 </motion.div>
               );
             })}
-
           </div>
         ) : (
           <p className="mt-10 text-gray-500">
-            Contact details are currently unavailable.
+            {error || "Contact details are currently unavailable."}
           </p>
         )}
 
@@ -172,11 +135,10 @@ export default function Contact() {
           <p className="text-sm text-gray-500 dark:text-gray-400">
             Designed & developed by{" "}
             <span className="font-semibold text-cyan-600 dark:text-cyan-400">
-              Nikhitha Reddy
+              {fullName || ""}
             </span>
           </p>
         </div>
-
       </div>
     </section>
   );
